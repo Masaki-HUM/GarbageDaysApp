@@ -8,17 +8,33 @@ struct GomiDayWidgets: WidgetBundle {
     }
 }
 
-/// Home screen widget: which garbage goes out today, and what comes next.
+/// Home screen and lock screen widget: which garbage goes out today, and what comes next.
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         // The kind id is from the first version (tomorrow's garbage); kept so placed widgets keep working.
         StaticConfiguration(kind: "TomorrowGarbage", provider: TodayProvider()) { entry in
-            TodayWidgetView(entry: entry)
-                .containerBackground(Palette.ground, for: .widget)
+            TodayWidgetRoot(entry: entry)
         }
         .configurationDisplayName("今日のごみ")
         .description("今日出すごみの種類と、その後の予定を表示します。")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+    }
+}
+
+/// Home screen sizes get the app's cream card; lock screen sizes the system's own background.
+struct TodayWidgetRoot: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: TodayEntry
+
+    var body: some View {
+        switch family {
+        case .accessoryInline, .accessoryCircular, .accessoryRectangular:
+            LockScreenWidgetView(entry: entry)
+                .containerBackground(for: .widget) { Color.clear }
+        default:
+            TodayWidgetView(entry: entry)
+                .containerBackground(Palette.ground, for: .widget)
+        }
     }
 }
 
